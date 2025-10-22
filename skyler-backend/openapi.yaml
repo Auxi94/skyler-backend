@@ -1,0 +1,105 @@
+
+openapi: 3.1.0
+info:
+  title: Skyler Backend API
+  version: "1.0.0"
+servers:
+  - url: https://YOUR-RENDER-URL   # <-- cambia por tu URL de Render, p.ej. https://skyler-backend.onrender.com
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Estado del servicio
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  time: { type: string }
+  /v1/report/preview:
+    post:
+      operationId: getReportPreview
+      summary: Genera un resumen/preview del informe
+      security: [{ ApiKeyAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job_id: { type: string }
+                summary: { type: string }
+                sections:
+                  type: array
+                  items: { type: string }
+                extras:
+                  type: object
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id: { type: string }
+                  generated_at: { type: string }
+                  summary: { type: string }
+                  sections:
+                    type: array
+                    items: { type: string }
+                  extras:
+                    type: object
+        "401":
+          description: Unauthorized
+  /v1/report/word:
+    post:
+      operationId: generateWordReport
+      summary: Genera el informe DOCX y devuelve URL de descarga y versión
+      security: [{ ApiKeyAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                job_id: { type: string }
+                color_tag:
+                  type: string
+                  enum: [blanco, verde, rojo]
+                language:
+                  type: string
+                  enum: [es, en]
+                title: { type: string }
+                sections:
+                  type: array
+                  items: { type: string }
+                extras:
+                  type: object
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id: { type: string }
+                  version: { type: string }
+                  download_url: { type: string }
+                  changelog: { type: string }
+                  generated_at: { type: string }
+        "401":
+          description: Unauthorized
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
